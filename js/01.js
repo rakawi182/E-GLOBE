@@ -54,12 +54,12 @@ for(const o of lons){const w=wrap(o);text(fmt(w,'E','W',dec),w,bottom,'#9fd3ef')
 function draw(){
 const sl=Math.sin(lon*R),cl=Math.cos(lon*R),sa=Math.sin(lat*R),ca=Math.cos(lat*R);
 E=[-sl,cl,0];N=[-sa*cl,-sa*sl,ca];F=[ca*cl,ca*sl,sa];if(obl)roll();
-bg.clearRect(0,0,W,H);
+bg.clearRect(0,0,W,H);if(window.drawStars)drawStars();if(window.drawSun)drawSun();
 let g=bg.createRadialGradient(cx,cy,r*.96,cx,cy,r*1.14);g.addColorStop(0,'rgba(60,170,235,.10)');g.addColorStop(1,'rgba(60,170,235,0)');
 bg.fillStyle=g;bg.beginPath();bg.arc(cx,cy,r*1.14,0,7);bg.fill();
 g=bg.createRadialGradient(cx-r*.35,cy-r*.4,0,cx,cy,r);g.addColorStop(0,'#0e2c4d');g.addColorStop(1,'#051222');
 bg.fillStyle=g;bg.beginPath();bg.arc(cx,cy,r,0,7);bg.fill();
-fg.clearRect(0,0,W,H);
+fg.clearRect(0,0,W,H);if(window.drawFlare)drawFlare();
 if(night)drawNight();
 const d=interval(),deep=zoom>=2;boxes=[];
 const hud=$('hud');if(hud){hud.classList.toggle('deep',zoom>1.05);hudR=[...hud.querySelectorAll('#rt:not([hidden]) div,#sun:not([hidden]),#ob:not([hidden]),#ts')].map(e=>[e.offsetLeft,e.offsetTop,e.offsetLeft+e.offsetWidth,e.offsetTop+e.offsetHeight])}
@@ -69,9 +69,9 @@ if(on.ref){line(par(0),'rgba(247,197,119,.7)',.6,true);
 line(mer(0),'rgba(242,189,107,.7)',.7,true);line(mer(180),'rgba(242,189,107,.55)',.6,true,[8,4]);
 for(const a of[23.4364,-23.4364])line(par(a),'rgba(242,189,107,.55)',.9,false,[6,5]);
 for(const a of[66.5636,-66.5636])line(par(a),'rgba(150,215,255,.55)',.9,false,[2,4])}
-line(Array.from({length:361},(_,i)=>E.map((e,k)=>e*Math.cos(i*R)+N[k]*Math.sin(i*R))),'rgba(130,210,255,.7)',1.2);
+/*tepi*/if(on.ref){line(Array.from({length:361},(_,i)=>E.map((e,k)=>e*Math.cos(i*R)+N[k]*Math.sin(i*R))),'rgba(130,210,255,.7)',1.2);
 const ring=r*1.045;fg.strokeStyle='rgba(111,147,181,.6)';fg.lineWidth=.7;fg.beginPath();
-for(let a=0;a<360;a+=5){const l=a%30?3:8,s=Math.sin(a*R),c=-Math.cos(a*R);fg.moveTo(cx+s*ring,cy+c*ring);fg.lineTo(cx+s*(ring+l),cy+c*(ring+l))}fg.stroke();
+for(let a=0;a<360;a+=5){const l=a%30?3:8,s=Math.sin(a*R),c=-Math.cos(a*R);fg.moveTo(cx+s*ring,cy+c*ring);fg.lineTo(cx+s*(ring+l),cy+c*(ring+l))}fg.stroke();}fg.lineWidth=.7;
 fg.beginPath();for(const[x,y]of[[1,0],[-1,0],[0,1],[0,-1]]){fg.moveTo(cx+x*5,cy+y*5);fg.lineTo(cx+x*14,cy+y*14)}fg.strokeStyle='#f2bd6b';fg.stroke();
 if(on.label){boxes=[];const at=wrap(lon-28/Math.max(1,zoom)),lo0=Math.round(lon/step)*step;
 if(on.ref){fg.font="300 10.5px 'Barlow Semi Condensed',sans-serif";
