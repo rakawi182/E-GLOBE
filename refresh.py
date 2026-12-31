@@ -1,6 +1,6 @@
 """Segarkan EOP dan EAM di index.html (dijalankan GitHub Actions).
 Memakai fungsi unduh dan baca dari refresh_eop.py dan patch_eam.py."""
-import datetime, json, re, sys
+import datetime, json, re, sys, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -98,9 +98,34 @@ def eam(html):
     print(f'EAM: sampai MJD {end}')
     return swap(html, r"window\.EAM_AT='[^'\n]*';", f"window.EAM_AT='{now:%Y-%m-%d %H:%M} UTC';")
 
+def font(html):
+    """Sekali saja: simpan font Google di data/ agar tersedia offline."""
+    links = re.findall(r'<link href="(https://fonts\.googleapis\.com/css2\?[^"]+)" rel="stylesheet">', html)
+    if not links:
+        return html
+    if len(links) != 1:
+        raise SystemExit('tautan font tidak tepat satu')
+    def get(url):
+        agent = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36'}
+        with urllib.request.urlopen(urllib.request.Request(url, headers=agent), timeout=60) as r:
+            return r.read()
+    css = get(links[0].replace('&amp;', '&')).decode('utf-8')
+    urls = sorted(set(re.findall(r'url\((https://fonts\.gstatic\.com/[^)]+\.woff2)\)', css)))
+    if not urls:
+        raise SystemExit('berkas woff2 tidak ditemukan')
+    for i, url in enumerate(urls):
+        raw = get(url)
+        if raw[:4] != b'wOF2':
+            raise SystemExit('unduhan font bukan woff2')
+        (ROOT / f'data/font-{i}.woff2').write_bytes(raw)
+        css = css.replace(url, f'data/font-{i}.woff2')
+    tag = f'<link href="{links[0]}" rel="stylesheet">'
+    print(f'Font: {len(urls)} berkas disimpan di data/.')
+    return html.replace(tag, f'<style>\n{css}</style>')
+
 html = migrate(INDEX.read_text(encoding='utf-8'))
 failed = False
-for step in (eop, eam):            # kegagalan satu sumber tidak menahan yang lain
+for step in (font, eop, eam):            # kegagalan satu sumber tidak menahan yang lain
     try:
         html = step(html)
         INDEX.write_text(html, encoding='utf-8')
