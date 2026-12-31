@@ -1,0 +1,195 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>EARTH ORIENTATION</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#030b17;--ink:#d7ecff;--dim:#6f93b5;--grid:#4fb8e8;--ref:#f2bd6b;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:400 14px/1.35 'Barlow Semi Condensed',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{display:flex;flex-direction:column;height:100%}
+header{padding:12px 16px 0}
+h1{margin:0 0 8px;font-weight:600;font-size:18px;letter-spacing:.01em}
+#st{display:grid;grid-template-columns:1fr 1fr auto;margin:0;border-block:1px solid #16334f}
+#st div{padding:6px 10px;border-left:1px solid #16334f}#st div:first-child{border:0;padding-left:0}
+#st dt{color:var(--dim);font-size:12px}#st dd{margin:2px 0 0;font-size:14px;line-height:1.4;white-space:pre}#z{min-width:44px}
+#v{flex:1;position:relative;min-height:0;touch-action:none;cursor:grab}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+nav{display:grid;gap:6px;width:min(100% - 24px,520px);margin:6px auto}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;background:#1b3b5a;border:1px solid #1b3b5a;border-radius:4px;overflow:hidden}
+button{font:inherit;font-size:13px;height:34px;padding:0 4px;white-space:nowrap;color:var(--dim);background:var(--bg);border:0;cursor:pointer}
+button[aria-pressed=true]{color:var(--ink);background:#10304f;box-shadow:inset 0 -2px var(--grid)}
+button:focus-visible{outline:2px solid var(--ref);outline-offset:-2px}
+footer{color:var(--dim);font-size:11px;text-align:center;padding:0 10px 8px}
+h1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;white-space:nowrap}
+#utc{font-weight:400;font-size:13px;color:var(--dim)}
+#find{display:grid;grid-template-columns:1fr auto auto auto;gap:6px}
+#find input,#find button{height:34px;border:1px solid #1b3b5a;border-radius:4px}
+#find input{min-width:0;padding:0 8px;font:inherit;color:var(--ink);background:var(--bg)}
+#find button{padding:0 12px}
+#msg{color:var(--ref);font-size:12px;text-align:center}#msg:empty{display:none}
+#rt{display:grid;grid-template-columns:1fr 1fr;margin:0;border-bottom:1px solid #16334f}
+#rt[hidden]{display:none}#rt div{display:flex;justify-content:space-between;gap:6px;padding:3px 10px 3px 0}#rt div:nth-child(even){padding:3px 0 3px 10px}
+#rt dt{color:var(--dim);font-size:12px}#rt dd{margin:0;font-size:13px}
+.row{grid-auto-columns:auto}.row button{font-size:12px;padding:0 2px}
+#src{color:var(--dim);font-size:12px;border-top:1px solid #16334f;padding:0 12px}
+#src summary{padding:8px 0;cursor:pointer;color:var(--ink);font-size:13px}
+#src div{max-height:32vh;overflow:auto;overscroll-behavior:contain;padding-bottom:8px;line-height:1.45}
+#src h2{margin:8px 0 2px;font-size:12px;font-weight:600;color:var(--grid)}
+#src p{margin:0 0 4px}#src a{color:var(--ink)}
+#ob{margin:0;padding:4px 0;font-size:12px;color:var(--dim);border-bottom:1px solid #16334f}#ob[hidden]{display:none}
+#sun{margin:0;padding:4px 0;font-size:12px;color:var(--dim);border-bottom:1px solid #16334f}#sun[hidden]{display:none}
+#loc{font-size:12px;border-bottom:1px solid #16334f}#loc[hidden]{display:none}#loc summary{padding:3px 0;cursor:pointer;color:var(--ink)}
+#loc dl{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;margin:0 0 4px}#loc dl div{display:flex;justify-content:space-between;gap:6px}
+#loc dt{color:var(--dim)}#loc dd{margin:0;white-space:nowrap}
+#eam{font-size:12px;color:var(--dim);border-top:1px solid #16334f;padding:0 12px}
+#eam summary{padding:8px 0;cursor:pointer;color:var(--ink);font-size:13px}
+#eam .box{max-height:40vh;overflow:auto;padding-bottom:8px}
+#eam table{width:100%;border-collapse:collapse}#eam td,#eam th{text-align:right;padding:2px 0;font-weight:400}
+#eam td:first-child,#eam th:first-child{text-align:left}#eam td{color:var(--ink)}
+#eam svg{display:block;width:100%;height:auto;margin-top:6px}#eam p{margin:6px 0 0}
+html{height:auto;overflow:hidden auto}body{height:auto;overflow:visible}
+main{height:auto;min-height:100%}#v{flex:none;height:55vh}
+#src div,#eam .box{max-height:none;overflow:visible}
+#pl{font-size:12px;color:var(--dim);border-top:1px solid #16334f;padding:0 12px}
+#pl summary{padding:8px 0;cursor:pointer;color:var(--ink);font-size:13px}
+#pl .box{padding-bottom:8px}#pl svg{display:block;width:100%;height:auto;margin:4px 0 8px}#pl p{margin:4px 0 0}
+
+#hud{position:absolute;inset:0;pointer-events:none;font-size:11px;line-height:14px;color:var(--dim)}
+#hud #rt{display:block;margin:0;border:0}#hud #rt[hidden]{display:none}
+#hud #rt div:nth-child(n){position:absolute;display:block;padding:0;white-space:nowrap}
+#hud #rt div:nth-child(-n+3){left:8px}#hud #rt div:nth-child(n+4){right:8px;text-align:right}
+#hud #rt div:nth-child(3n+1){top:4px}#hud #rt div:nth-child(3n+2){top:18px}#hud #rt div:nth-child(3n){top:32px}
+#hud #rt dt,#hud #rt dd{display:inline;margin:0;font-size:11px}#hud #rt dt{margin-right:4px}#hud #rt dd{color:var(--ink)}
+#hud #sun,#hud #ob{position:absolute;bottom:4px;margin:0;padding:0;border:0;font-size:11px;white-space:pre}
+#hud #sun{left:8px}#hud #ob{right:8px;text-align:right}
+#tip{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);padding:2px 10px;border:1px solid #1b3b5a;border-radius:10px;background:rgba(3,11,23,.92);color:var(--ink);white-space:nowrap;opacity:0;transition:opacity .2s}
+#tip.on{opacity:1}
+.row{grid-auto-columns:1fr}.row button{display:flex;align-items:center;justify-content:center;font-size:12px}
+nav button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+button[aria-pressed=true] svg{filter:drop-shadow(0 0 3px var(--grid))}
+#find button{display:flex;align-items:center;justify-content:center;width:40px;padding:0}
+
+#hud.deep #rt div:nth-child(n),#hud.deep #sun,#hud.deep #ob{background:rgba(3,11,23,.82);padding:0 4px}
+#hud.deep #rt div:nth-child(-n+3),#hud.deep #sun{left:4px}#hud.deep #rt div:nth-child(n+4),#hud.deep #ob{right:4px}
+#hud #rt div:nth-child(7),#hud #rt div:nth-child(8){top:46px}#hud #rt div:nth-child(7){left:8px;right:auto;text-align:left}#hud.deep #rt div:nth-child(7){left:4px;right:auto}
+#utc.synced::after{content:'';display:inline-block;width:7px;height:7px;margin-left:7px;border-radius:50%;background:#4fe08a;box-shadow:0 0 5px #4fe08a;vertical-align:1px}
+#layers button{min-height:0;height:30px}
+#hud #rt div:nth-child(9),#hud #rt div:nth-child(10){top:60px}#hud #rt div:nth-child(9){left:8px;right:auto;text-align:left}#hud.deep #rt div:nth-child(9){left:4px;right:auto}
+#hud #ts{position:absolute;right:8px;bottom:4px;text-align:right;white-space:nowrap}
+#hud #ts div:nth-child(3){display:none}
+#hud.deep #ts{right:4px;padding:0 4px;background:rgba(3,11,23,.82)}
+
+#sug{position:absolute;left:12px;right:12px;bottom:4px;max-width:496px;margin:auto;z-index:6;background:rgba(3,11,23,.96);border:1px solid #1b3b5a;border-radius:6px;overflow:hidden}
+#sug[hidden],#card[hidden]{display:none}
+#sug button{display:block;width:100%;height:38px;padding:2px 10px;text-align:left;overflow:hidden;text-overflow:ellipsis;border-top:1px solid #16334f;line-height:16px}
+#sug button:first-child{border:0}#sug b{display:block;font-weight:400;color:var(--ink);overflow:hidden;text-overflow:ellipsis}#sug small{font-size:11px}
+#card{position:absolute;z-index:5;width:196px;box-sizing:border-box;padding:6px 8px;background:rgba(3,11,23,.94);border:1px solid #2a5378;border-radius:6px;font-size:12px;line-height:16px;color:var(--dim);cursor:default}
+#card div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card .t{font-size:18px;line-height:24px;color:var(--ink)}#card .z{color:#ffd36b}
+#card nav{display:flex;justify-content:flex-end;gap:6px;width:auto;margin:4px 0 0}
+#card button{width:34px;height:26px;padding:0;border:1px solid #1b3b5a;border-radius:4px;color:var(--ink);font-size:16px}
+#card button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}
+</style><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#030b17">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<script>
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</head><body><main>
+<header><h1>EARTH ORIENTATION<span id="utc"></span></h1><dl id="st">
+<div><dt>View center</dt><dd id="c"></dd></div><div><dt>Pointer position</dt><dd id="m">—
+ </dd></div><div><dt>Zoom</dt><dd id="z"></dd></div></dl><dl id="rt" hidden><div><dt>ERA</dt><dd id="era"></dd></div><div><dt>GMST</dt><dd id="gmst"></dd></div><div><dt>GAST</dt><dd id="gast"></dd></div><div><dt>UT1−UTC</dt><dd id="dut"></dd></div><div><dt>Pole x</dt><dd id="px"></dd></div><div><dt>Pole y</dt><dd id="py"></dd></div><div><dt>Subd. x/y</dt><dd id="sdxy"></dd></div><div><dt>Subd. UT1</dt><dd id="sdut"></dd></div><div><dt>EO</dt><dd id="eo"></dd></div><div><dt>s′</dt><dd id="spr"></dd></div><div id="lodr"><dt>LOD</dt><dd id="lodhud"></dd></div></dl>
+<p id="ob" hidden></p>
+<p id="sun" hidden></p>
+<details id="loc" open hidden><summary>Rotation at marker</summary><dl><div><dt>Speed</dt><dd id="lv"></dd></div><div><dt>LAST</dt><dd id="ls"></dd></div><div><dt>Coriolis f</dt><dd id="lf"></dd></div><div><dt>Inertial</dt><dd id="li"></dd></div><div><dt>Foucault</dt><dd id="lp"></dd></div><div><dt>Sun alt.</dt><dd id="la"></dd></div></dl><style>#zt{width:100%;font-size:12px;border-collapse:collapse;border-top:1px solid #16334f;margin:2px 0 6px;font-variant-numeric:tabular-nums}#zt th,#zt td{padding:3px 0 0;text-align:right;white-space:nowrap;font-weight:400}#zt thead th,#zt tbody th{color:var(--dim)}#zt th:first-child{text-align:left}</style><table id="zt"><thead><tr><th>Zenith</th><th>Right ascension</th><th>Declination</th></tr></thead><tbody><tr><th>CIRS</th><td id="zc"></td><td id="zcd"></td></tr><tr><th>GCRS</th><td id="zg"></td><td id="zgd"></td></tr></tbody></table></details>
+</header>
+<div id="v"><canvas id="bg"></canvas><canvas id="gl"></canvas><canvas id="fg"></canvas></div>
+<nav id="nav"></nav>
+<details id="eam"><summary>Length of day excitation <span id="eamNow"></span></summary><div class="box">
+<table id="eamT"></table><div id="eamG"></div>
+<p>Daily means of χ3 from <a style="color:var(--ink)" href="https://rz-vm480.gfz.de/files/ESMGFZ/EAM/" target="_blank" rel="noopener">ESMGFZ (GFZ Potsdam)</a>, as ΔLOD = χ3 × 86400 s. Anomalies from the 2003–2014 mean, tides not included, so this is not the observed LOD. Dashed lines are forecasts. Downloaded <span id="eamAt"></span>.</p>
+</div></details>
+<details id="pl"><summary>Polar motion and LOD <span id="plNow"></span></summary><div class="box">
+<p>Excess length of day (ms)</p><div id="plL"></div>
+<p>Pole path, x and y (arcseconds). Red dot: today.</p><div id="plP"></div>
+<p><span style="color:#f2bd6b">Zonal tides</span> and <span style="color:#82e6aa">remainder</span> (ms), IERS 2010 model. <span id="plV"></span></p><div id="plT"></div>
+<p>From the IERS Bulletin A table in this file. LOD = minus the daily change of UT1−UTC, tides included. Values after the bulletin date are predictions. Not comparable with the excitation panel, which holds anomalies without tides.</p>
+</div></details>
+<details id="tsc"><summary>Time scales</summary><div class="box"><dl id="tscL"></dl>
+<p>TDB−TT: Fairhead &amp; Bretagnon (1990), 787 terms, geocentre. Code derived from the SOFA routine DTDB (2023-10-11); it is not SOFA software and is not endorsed by SOFA.</p></div></details>
+<details id="src"><summary>Data sources and methods</summary><div>
+<h2>Geometry</h2>
+<p>Coastline: <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> 1:10m, version 5.0.0-pre9. Orthographic projection on a sphere.</p>
+<p>Tropics ±23.4364° and polar circles ±66.5636°, from the obliquity of the ecliptic (about 23.436° in 2026).</p>
+<p>Imagery: NASA Blue Marble Next Generation with topography and bathymetry, August 2004, 21600 × 10800 (about 1.9 km per pixel at the equator).</p>
+<h2>Earth rotation</h2>
+<p>ERA and GMST: <a href="https://iers-conventions.obspm.fr/chapter5.php" target="_blank" rel="noopener">IERS Conventions (2010)</a>, Technical Note 36, Eqs. 5.15 and 5.32.</p>
+<p>GAST = GMST + equation of the equinoxes (IAU 2006/2000A, computed in this file; code derived from SOFA, not endorsed by SOFA).</p>
+<h2>Time and Earth orientation</h2>
+<p>UT1−UTC: <a href="https://maia.usno.navy.mil/ser7/ser7.dat" target="_blank" rel="noopener">IERS Bulletin A</a>, 24 December 2026, Vol. XXXIX No. 052. Values after that date are predictions. <span id="cover"></span></p>
+<p>TT = UTC + 69.184 s (TAI − UTC = 37 s, IERS Bulletin C 72).</p>
+<h2>Verification (29 December 2026)</h2>
+<p>30 December 2026, against the SOFA Tools for Earth Attitude example (5 April 2007, 12:00 UTC): ERA differs by 0.0007 mas; the X, Y, s matrix routine agrees with the SOFA section 5.6 matrix within 0.001 mas, and so does the full ITRS-to-GCRS chain with polar motion. With the full IAU 2000A_R06 nutation series (IERS Tables 5.3a, 5.3b), X and Y agree with the SOFA example within 0.001 mas.</p>
+<p>ERA, GMST and GAST agree with the ERFA library within 0.001 arcsec for one test epoch. The computed nutation is checked against the SOFA test values for NUT06A.</p>
+<p>Borders and names: Natural Earth; undersea feature names: GEBCO. Borders are 1:50m and approximate.</p>
+<p>Time zones: Natural Earth 1:10m (boundaries from 2012, simplified to about 1 km). Local time at the marker uses the browser time zone rules for the zone name where one is given, otherwise the Natural Earth offset.</p>
+<h2>Day, night and twilight</h2>
+<p>City lights: NASA Black Marble 2016 (Suomi NPP VIIRS), about 3 km per pixel. A 2016 composite, not current lights.</p>
+<p>Sun position: VSOP87A Earth series, all terms (Bretagnon and Francou 1988), with light time and annual aberration, rotated to FK5 J2000 (taken as GCRS), then to CIRS; subsolar longitude = right ascension − ERA. Nutation: IAU 2000A with IAU 2006 adjustments. Terminator: Sun centre at 0° altitude, without refraction or solar radius. Twilight limits: −6° (civil), −12° (nautical), −18° (astronomical).</p>
+<h2>Equation of the origins and TIO locator</h2>
+<p>EO = ERA − GAST (IERS TN 36, Eq. 5.30). s′ = −47 µas × t, t in Julian centuries TT since J2000.0 (Eq. 5.13).</p>
+<h2>Rotation at marker</h2>
+<p>Zenith: geodetic normal at the marker, ITRS to CIRS to GCRS (IERS TN 36, Eqs. 5.3, 5.10, 5.40, Tables 5.2d, 5.2e). Nutation: IAU 2000A with IAU 2006 adjustments, computed in this file. Celestial pole offsets dX, dY and aberration are not applied. These are directions, not star catalogue places.</p>
+
+<p>WGS84 ellipsoid, height 0, ω = 7.292115×10⁻⁵ rad/s. Speed: rotational speed about the Earth axis. Coriolis f = 2ω sin φ. Inertial period = 2π/|f|. Foucault precession rate = ω |sin φ| (CW or CCW seen from above). LAST = GAST + longitude (polar motion not applied). Sun altitude: centre of the Sun, without refraction.</p>
+<h2>Obliquity</h2>
+<p>True obliquity = IAU 2006 mean obliquity + nutation in obliquity (IAU 2000A with IAU 2006 adjustments, computed in this file). Oblique view puts the north ecliptic pole up.</p>
+<h2>Limitations</h2>
+<p>Time comes from the device clock, corrected with Cloudflare server time when online (green dot beside UTC). <span id="tsync">Not synchronized.</span> Polar motion x, y (IERS Bulletin A) is displayed but not applied to the drawing (under 20 m at the surface). Pole x, y and UT1−UTC include subdaily ocean tides (Ray et al. 1994) and libration (TN 36 Tables 5.1a, 5.1b). Geographic coordinates are plotted on a sphere, not an ellipsoid. Leap seconds are due to end on 20 May 2027, so UT1−UTC may later exceed 0.9 s; refresh the table periodically.</p>
+</div></details></main>
+<script src="data/pantai.js"></script>
+<script src="data/eop.js"></script>
+<script src="data/eam.js"></script>
+<script src="data/c04.js"></script>
+<script src="data/dxdy.js"></script>
+<script src="data/zona.js"></script>
+<script src="data/nama.js"></script>
+<script src="js/01.js"></script>
+<script src="js/02.js"></script>
+<script src="js/03.js"></script><script src="js/04.js"></script>
+<script src="js/05.js"></script>
+<script src="js/06.js"></script><script src="js/07.js"></script><script src="js/08.js"></script><script src="js/09.js"></script>
+<script src="js/10.js"></script>
+<script src="js/11.js"></script><style>
+#tc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;width:min(100% - 24px,520px);margin:0 auto 6px;background:#1b3b5a;border:1px solid #1b3b5a;border-radius:4px;overflow:hidden}
+#tc button{font:inherit;font-size:12px;min-height:34px;padding:0;border:0;background:#06121f;color:var(--dim)}
+#tc button[aria-pressed="true"]{color:var(--ink);box-shadow:inset 0 -2px #4db4ea}
+body.sim #utc{color:#ffd36b}
+</style>
+<script src="js/12.js"></script>
+<style>
+#tsc{font-size:12px;color:var(--dim);border-top:1px solid #16334f;padding:0 12px}
+#tsc summary{padding:8px 0;cursor:pointer;color:var(--ink);font-size:13px}
+#tscL{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;margin:0 0 6px;font-variant-numeric:tabular-nums}
+#tscL dt,#tscL dd{margin:0}#tscL dd{color:var(--ink);text-align:right}
+#rng{display:none;text-align:center;color:#ffd36b;font-size:12px;margin:0 0 6px}
+</style>
+<script src="js/13.js"></script>
+<style>
+#hud #rt div#lodr{top:18px}
+#hud #rt div:nth-child(5){top:32px}
+#hud #rt div:nth-child(6){top:46px}
+#hud #rt div:nth-child(8){top:60px}
+#hud #rt div:nth-child(10){top:74px}
+</style>
+<script src="js/14.js"></script>
+<script src="js/15.js"></script>
+<script src="js/16.js"></script>
+<script id="kilau" src="js/17_kilau.js"></script>
+<script id="relief" src="js/18_relief.js"></script>
+<script id="cipjs" src="js/19_cipjs.js"></script>
+<script id="pmjs" src="js/20_pmjs.js"></script>
+<script id="dxjs" src="js/21_dxjs.js"></script>
+</body></html>
