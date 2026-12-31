@@ -483,7 +483,7 @@ let t0=0;(function loop(t){if(on.spin){lon=wrap(lon-Math.min(50,t-t0)*.003/Math.
 document.fonts&&document.fonts.ready.then(()=>dirty=true);
 
 // length of day excitation (ESMGFZ)
-(()=>{const S=window.EAM,at='2026-12-29 13:50 UTC';
+(()=>{const S=window.EAM,at=window.EAM_AT;
 const names=['AAM','OAM','HAM','SLAM'],col=['#4fb8e8','#82e6aa','#f2bd6b','#c4a6ff'];
 const q=i=>document.getElementById(i),ms=x=>(x>=0?'+':'\u2212')+Math.abs(x).toFixed(3);
 const day=m=>new Date((m-40587)*864e5).toISOString().slice(0,10);
