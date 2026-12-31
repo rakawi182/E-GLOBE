@@ -7,7 +7,7 @@
 
 /* ===== KONFIGURASI ===== */
 const PREFIX = 'e-globe-';
-const VERSION_NUM = 1;               // naikkan jika menambah/mengganti berkas selain index.html
+const VERSION_NUM = 2;               // naikkan jika menambah/mengganti berkas selain index.html
 const IMG_NUM = 1;                   // naikkan HANYA jika gambar (tiles, relief, air) diganti
 const PAGE = './index.html';
 const ASSETS = [
