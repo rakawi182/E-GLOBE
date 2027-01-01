@@ -28,7 +28,7 @@ while(queue.length){const[t,size]=queue.shift();if(!t.tex[size]){await load(t,si
 function seen(t){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of t.test){if(dot(p,F)<-.05)continue;
 const x=cx+dot(p,E)*r,y=cy-dot(p,N)*r;a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}
 return c>-20&&a<W+20&&d>-20&&b<H+20}
-on.bm=true;
+on.bm=true;window.bmKit={tiles,ib,n:idx.length};
 window.drawImagery=()=>{if(!on.bm)return;frame++;
 const px=r*dpr*Math.PI/6,want=px<320?256:px<1100?900:1800,need=[];
 gl.useProgram(pg);gl.uniform3fv(L.E,E);gl.uniform3fv(L.N,N);gl.uniform3fv(L.F,F);gl.uniform2f(L.s,2*r/W,2*r/H);

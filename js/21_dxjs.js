@@ -27,7 +27,8 @@ let V=null,vy=null,Q=null,qt=0;
 function vectors(j){const t=(j-1991.25)*AS/1000;vy=j;
 V=S.map(s=>{const a=s[2]*D,d=s[3]*D,ca=Math.cos(a),sa=Math.sin(a),cd=Math.cos(d),sd=Math.sin(d),
 x=cd*ca-t*(s[4]*sa+s[5]*sd*ca),y=cd*sa+t*(s[4]*ca-s[5]*sd*sa),z=sd+t*s[5]*cd,n=Math.hypot(x,y,z);
-return[x/n,y/n,z/n,Math.max(.5,(5.4-s[1])*.42),Math.min(.9,Math.max(.22,(5.6-s[1])/4.5)),col(s[6])]})}
+return[x/n,y/n,z/n,Math.max(.5,(5.4-s[1])*.28),Math.min(.9,Math.max(.22,(5.6-s[1])/4.5)),col(s[6])]})}
+let sp=null,st=0;
 window.drawStars=()=>{const ms=Date.now(),j=2000+(ms/864e5+40587-51544.5)/365.25;
 if(!V||Math.abs(j-vy)>1)vectors(j);
 if(!Q||Math.abs(ms-qt)>216e5){const tt=ms+69184,T=(tt/864e5-10957.5)/36525,n=globeNut(tt),o=zenXYS(T,n.dp,n.de);Q=zenMatrix(o.X,o.Y,o.s);qt=ms}
@@ -36,10 +37,19 @@ const du=ms/864e5-10957.5,e=2*Math.PI*((.779057273264+.00273781191135448*du+du%1
 // camera axes E, N, F taken from ITRS to GCRS
 const g=v=>{const c=[ce*v[0]-se*v[1],se*v[0]+ce*v[1],v[2]];return Q.map(r=>r[0]*c[0]+r[1]*c[1]+r[2]*c[2])};
 const a=g(E),b=g(N),f=g(F),k=Math.hypot(W,H)/2/Math.tan(50*D);
+// exposure: lit = sunlit share of the visible disc (0..1)
+// sun glare: fade stars near the Sun on screen (only while the disc is outside the limb)
+if(!sp||Math.abs(ms-st)>1e4){const u=sunPos(ms);sp=vec(u.lon,u.lat);st=ms}
+const c1=v=>Math.max(0,Math.min(1,v)),sz=-dot(sp,F);let gx=0,gy=0,ga=1,gv=0;
+if(sz>=.4){ga=Math.max(3,k*Math.tan(.0186));gx=cx+k*dot(sp,E)/sz;gy=cy-k*dot(sp,N)/sz;
+gv=c1((Math.hypot(gx-cx,gy-cy)-r)/(2*ga)+.5)*c1((sz-.4)/.2)}
+let q=0;if(night&&on.bm){
+const l=Math.max(0,Math.min(1,(1+dot(sp,F))/2));q=l*l*(3-2*l)}
 for(const s of V){const z=-(s[0]*f[0]+s[1]*f[1]+s[2]*f[2]);if(z<.6)continue;
 const x=cx+k*(s[0]*a[0]+s[1]*a[1]+s[2]*a[2])/z,y=cy-k*(s[0]*b[0]+s[1]*b[1]+s[2]*b[2])/z;
 if(x<-3||y<-3||x>W+3||y>H+3)continue;
-bg.globalAlpha=s[4];bg.fillStyle=s[5];bg.beginPath();bg.arc(x,y,s[3],0,7);bg.fill()}
+let m=1;if(gv){const t=c1((Math.hypot(x-gx,y-gy)-8*ga)/(24*ga));m=1-gv*(1-t*t*(3-2*t))}
+bg.globalAlpha=m*s[4]*Math.max(0,1-q*(1.05-.6*s[4]));bg.fillStyle=s[5];bg.beginPath();bg.arc(x,y,s[3],0,7);bg.fill()}
 bg.globalAlpha=1};
 dirty=true})();
 // matahari v3: disc at 4 x true angular diameter (behind the globe); glare, rays, lens ghosts and limb flash

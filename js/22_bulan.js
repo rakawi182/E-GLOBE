@@ -29,6 +29,7 @@ function overlap(a,b,d){if(d>=a+b)return 0;if(d<=Math.abs(a-b))return b>=a?1:b*b
 const p=Math.acos((d*d+a*a-b*b)/(2*d*a)),q=Math.acos((d*d+b*b-a*a)/(2*d*b));
 return(a*a*(p-Math.sin(2*p)/2)+b*b*(q-Math.sin(2*q)/2))/(Math.PI*a*a)}
 const off=document.createElement('canvas'),og=off.getContext('2d');
+window.globeMoonState=state;
 function shadow(){const{m,s}=state();
 const d=m.x.map((a,k)=>a-s.x[k]),L=Math.hypot(...d),h=m.x.reduce((t,a,k)=>t+a*d[k]/L,0);
 if(h>0||Math.hypot(...m.x.map((a,k)=>a-h*d[k]/L))>RE+3800)return;
@@ -74,3 +75,81 @@ else{lat=Math.max(-89,Math.min(89,40-m.la));lon=wrap(m.lo+180)}
 dirty=true;label()}
 prev.onclick=()=>jump(-1);next.onclick=()=>jump(1);
 setInterval(()=>{label();dirty=true},1000);label();dirty=true})();
+// Cahaya Bulan: ROLO 311g (Kieffer & Stone 2005, AJ 129, 2887), Eq. 10 dan Tabel 4
+(()=>{if(!gl||!window.bmKit||!window.globeMoonState)return;
+const D=Math.PI/180,AU=149597870.7,RE=6378.137,RS=696000,
+GAIN=.25; // terang tampilan purnama relatif siang (dilebihkan; asli sekitar 1/400000)
+/*ROLO*/
+// pita 665, 549, 442 nm: a0..a3, b1..b3, d1..d3
+const BAND=[[-1.88914,-1.58096,.30477,-.17908,.04415,.00983,-.00389,.37141,-.13514,.01248],
+[-2.10782,-1.66736,.41697,-.22026,.03451,.01452,-.00517,.36814,-.09815,0],
+[-2.31964,-1.72114,.37286,-.19304,.03736,.01545,-.00559,.37935,-.09562,.0097]];
+// g fase (derajat), P bujur subsolar (rad), la dan lo titik sub-Bumi (derajat)
+function rolo(b,g,P,la,lo){const[a0,a1,a2,a3,b1,b2,b3,d1,d2,d3]=b,x=g*D;
+return Math.exp(a0+a1*x+a2*x*x+a3*x**3+b1*P+b2*P**3+b3*P**5
++.00034115*la-.0013425*lo+.00095906*P*la+.00066229*P*lo
++d1*Math.exp(-g/4.06054)+d2*Math.exp(-g/12.8802)+d3*Math.cos((g+30.5858)/16.7498))}
+const REF=rolo(BAND[1],1.55,0,0,0);
+// titik selenografik yang menghadap lawan arah v (v: sumber -> Bulan, ekliptika J2000), Meeus bab 53
+function seleno(v,T){const I=1.54242*D,
+l=Math.atan2(v[1],v[0])+5029.0966/3600*T*D,b=Math.asin(v[2]/Math.hypot(...v)),
+W=l-(125.0445479-1934.1362891*T)*D,F=93.272095+483202.0175233*T,
+A=Math.atan2(Math.sin(W)*Math.cos(b)*Math.cos(I)-Math.sin(b)*Math.sin(I),Math.cos(W)*Math.cos(b))/D;
+return{lo:((A-F)%360+540)%360-180,
+la:Math.asin(-Math.sin(W)*Math.cos(b)*Math.sin(I)-Math.sin(b)*Math.cos(I))/D}}
+/*END*/
+function overlap(a,b,d){if(d>=a+b)return 0;if(d<=Math.abs(a-b))return b>=a?1:b*b/(a*a);
+const p=Math.acos((d*d+a*a-b*b)/(2*d*a)),q=Math.acos((d*d+b*b-a*a)/(2*d*b));
+return(a*a*(p-Math.sin(2*p)/2)+b*b*(q-Math.sin(2*q)/2))/(Math.PI*a*a)}
+// bagian cahaya Matahari yang sampai ke Bulan (gerhana Bulan), dirata-rata di piringan
+const PTS=[[0,0]];for(const[rad,num]of[[.45,6],[.82,12]])for(let i=0;i<num;i++){const t=2*Math.PI*i/num;PTS.push([rad*Math.cos(t),rad*Math.sin(t)])}
+function sunlit(m,s){const a=m.u,h=Math.abs(a[2])<.9?[0,0,1]:[1,0,0],
+cr=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],
+unit=v=>{const n=Math.hypot(...v);return v.map(c=>c/n)},X=unit(cr(a,h)),Y=cr(a,X);let sum=0;
+for(const[x,y]of PTS){const q=m.x.map((c,k)=>c+1737.4*(x*X[k]+y*Y[k])),t=s.x.map((c,k)=>c-q[k]),
+lt=Math.hypot(...t),le=Math.hypot(...q),
+sep=Math.acos(Math.max(-1,Math.min(1,-(t[0]*q[0]+t[1]*q[1]+t[2]*q[2])/(lt*le))));
+sum+=1-overlap(Math.asin(RS/lt),Math.asin(1.01*RE/le),sep)}
+return sum/PTS.length}
+let val=null,at=0,key=null;
+function moon(){const ms=Date.now(),st=window.globeMoonState();
+if(val&&key===st&&Math.abs(ms-at)<1000)return val;
+const{m,s}=st,tt=ms+69184,T=(tt/864e5-10957.5)/36525,e=23.4392911*D,
+v=window.globeMoonElp(tt),q=sunGCRS(tt),
+sun=[q[0],q[1]*Math.cos(e)+q[2]*Math.sin(e),q[2]*Math.cos(e)-q[1]*Math.sin(e)].map(c=>c*s.d),
+h=v.map((c,k)=>c-sun[k]),obs=seleno(v,T),sl=seleno(h,T),
+t=s.x.map((c,k)=>c-m.x[k]),
+g=Math.acos(Math.max(-1,Math.min(1,-(t[0]*m.x[0]+t[1]*m.x[1]+t[2]*m.x[2])/(Math.hypot(...t)*m.d))))/D,
+dist=(AU/Math.hypot(...h))**2*(384400/m.d)**2,
+// di bawah 1,55 derajat dan dekat bulan baru model di luar data: ditahan dan diredupkan
+x=Math.max(0,Math.min(1,(175-g)/45)),fade=x*x*(3-2*x),
+ecl=sunlit(m,s),
+E=BAND.map(b=>rolo(b,Math.max(1.55,g),sl.lo*D,obs.la,obs.lo)/REF*dist*fade*ecl);
+key=st;at=ms;return val={E,g,u:m.u,d:m.d,k:E.map(c=>GAIN*Math.pow(c,1/2.2))}}
+const{tiles,ib,n}=window.bmKit,coastBuf=gl.getParameter(34964);
+const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o};
+const pg=gl.createProgram();
+gl.attachShader(pg,sh(35633,'attribute vec3 p;attribute vec2 t;uniform vec3 E,N,F;uniform vec2 s;varying float z;varying vec3 w;varying vec2 u;void main(){z=dot(p,F);w=p;u=t;gl_Position=vec4(dot(p,E)*s.x,dot(p,N)*s.y,0,1);}'));
+gl.attachShader(pg,sh(35632,'#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform sampler2D x;uniform vec3 S,M,k;uniform float D;varying float z;varying vec3 w;varying vec2 u;void main(){if(z<0.)discard;vec3 p=normalize(w);float mu=dot(p,normalize(M*D-p));if(mu<=0.)discard;float a=1.-smoothstep(-.208,-.035,dot(p,S));gl_FragColor=vec4(texture2D(x,u).rgb*k*pow(mu,.4545)*a*(.75+.25*smoothstep(0.,.6,z)),0.);}'));
+gl.bindAttribLocation(pg,0,'p');gl.bindAttribLocation(pg,1,'t');gl.linkProgram(pg);
+if(!gl.getProgramParameter(pg,35714)){console.error('sinarbulan',gl.getProgramInfoLog(pg));return}
+const L={};for(const key of['E','N','F','s','S','M','D','k'])L[key]=gl.getUniformLocation(pg,key);
+const info=document.createElement('div');info.style.cssText='width:min(100% - 24px,520px);margin:0 auto 6px;font-size:11px;text-align:center;color:var(--dim)';
+document.getElementById('ecl').after(info);
+function label(){info.hidden=!(night&&on.bm);if(info.hidden)return;const o=moon(),p=o.E[1]*100;
+info.textContent='Moonlight (ROLO) '+p.toFixed(p<10?1:0)+'% of mean full Moon \u00b7 phase angle '+o.g.toFixed(0)+'\u00b0 \u00b7 brightness boosted for display'}
+const prevDraw=window.drawImagery;
+window.drawImagery=()=>{prevDraw();label();if(!night||!on.bm)return;
+const o=moon();if(o.k[1]<.004)return;
+const s=sunPos(Date.now()),p=gl.getParameter(35725),b=gl.getParameter(34964),was=gl.isEnabled(3042),
+src=gl.getParameter(32969),dst=gl.getParameter(32968);
+gl.useProgram(pg);gl.uniform3fv(L.E,E);gl.uniform3fv(L.N,N);gl.uniform3fv(L.F,F);gl.uniform2f(L.s,2*r/W,2*r/H);
+gl.uniform3fv(L.S,vec(s.lon,s.lat));gl.uniform3fv(L.M,o.u);gl.uniform1f(L.D,o.d/RE);gl.uniform3fv(L.k,o.k);
+gl.enable(3042);gl.blendFunc(1,1);gl.bindBuffer(34963,ib);gl.enableVertexAttribArray(1);
+for(const t of tiles){if(!t.test.some(q=>dot(q,F)>-.05))continue;
+const size=[1800,900,256].find(z=>t.tex[z]);if(!size)continue;
+gl.bindTexture(3553,t.tex[size]);gl.bindBuffer(34962,t.buf);
+gl.vertexAttribPointer(0,3,5126,false,20,0);gl.vertexAttribPointer(1,2,5126,false,20,12);gl.drawElements(4,n,5123,0)}
+gl.disableVertexAttribArray(1);gl.blendFunc(src,dst);if(!was)gl.disable(3042);
+gl.useProgram(p);gl.bindBuffer(34962,b);gl.vertexAttribPointer(0,3,5126,false,0,0)};
+dirty=true})();
