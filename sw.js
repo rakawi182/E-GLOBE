@@ -7,7 +7,7 @@
 
 /* ===== KONFIGURASI ===== */
 const PREFIX = 'e-globe-';
-const VERSION_NUM = 2;               // naikkan jika menambah/mengganti berkas selain index.html
+const VERSION_NUM = 3;               // naikkan jika menambah/mengganti berkas selain index.html
 const IMG_NUM = 1;                   // naikkan HANYA jika gambar (tiles, relief, air) diganti
 const PAGE = './index.html';
 const ASSETS = [
@@ -45,6 +45,7 @@ const ASSETS = [
   "./js/19_cipjs.js",
   "./js/20_pmjs.js",
   "./js/21_dxjs.js",
+  "./js/22_bulan.js",
   "./manifest.webmanifest"
 ];
 const IMG_ASSETS = [
