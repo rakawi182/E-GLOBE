@@ -9,14 +9,34 @@ precision highp float;
 precision mediump float;
 #endif
 varying vec2 v;uniform vec3 S,E,N,F;uniform sampler2D w;
+float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float dr(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),
+mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
 void main(){float q=dot(v,v);if(q>=1.)discard;
 vec3 n=vec3(v,sqrt(1.-q));float m=dot(n,S);if(m<=0.)discard;
-float c=max(dot(n,normalize(S+vec3(0.,0.,1.001))),0.);
-float g=pow(c,500.)*.55+pow(c,55.)*.30+pow(c,12.)*.07;
+// KILAU COX-MUNK
+vec3 hv=normalize(S+vec3(0.,0.,1.001));
+float c=max(dot(n,hv),.2);
+// POLA ANGIN (rekaan, bukan data cuaca), 2.5 - 11.5 m/s
+vec3 pb=(E*n.x+N*n.y+F*n.z)*vec3(1.,1.,1.9);
+float ang=.55*dr(pb*6.)+.3*dr(pb*15.)+.15*dr(pb*37.);
+float s2=.003+.00512*(2.5+9.*smoothstep(.25,.75,ang));
+float fr=.02+.98*pow(1.-clamp(hv.z,0.,1.),5.);
+float t2=(1.-c*c)/(c*c);
+float P=.65*exp(-t2/s2)/s2+.35*exp(-t2/(3.5*s2))/(3.5*s2);
+float I=fr*P/(4.*max(n.z,.3)*c*c*c*c);
+float z=pow(10.*I,.75);
+// KILAU ZENIT: peralihan halus menurut sudut datang
+float hi=smoothstep(.6,1.,hv.z);
+float g=.68*z/(1.+z)*(1.+.3*hi);
+g=1.-(1.-g)*(1.-.34*hi*exp(-t2/.022));
 vec3 p=E*n.x+N*n.y+F*n.z;
 vec2 u=vec2(atan(p.y,p.x)/6.2831853+.5,.5-asin(clamp(p.z,-1.,1.))/3.14159265);
-g*=texture2D(w,u).r*smoothstep(0.,.2,m);
-vec3 col=mix(vec3(1.,.55,.22),vec3(1.,.95,.82),smoothstep(.05,.6,m));
+g*=texture2D(w,u).r*smoothstep(0.,.4,m)*smoothstep(0.,.55,n.z);
+// warna: pelemahan Rayleigh sepanjang jalur Matahari-laut-mata
+float am=1./(max(m,0.)+.025*exp(-11.*max(m,0.)))+1./(max(n.z,0.)+.025*exp(-11.*max(n.z,0.)));
+vec3 col=mix(vec3(1.,.96,.88),vec3(.99,.99,.97),hi)*pow(exp(-vec3(.042,.098,.244)*max(am-2.,0.)*.6),vec3(1./2.2));
 gl_FragColor=vec4(col*g,g);}`));
 gl.bindAttribLocation(pg,0,'a');gl.linkProgram(pg);
 if(!gl.getProgramParameter(pg,35714))return;

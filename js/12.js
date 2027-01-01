@@ -7,6 +7,7 @@ function show(){document.body.classList.toggle('sim',sim);dirty=true;clock();
 pause.textContent=sim&&rate===0?'\u25b6':'\u275a\u275a';pause.setAttribute('aria-pressed',sim&&rate===0);
 fast.textContent=speed+'\u00d7';fast.setAttribute('aria-pressed',sim&&rate>1);now.setAttribute('aria-pressed',!sim)}
 function set(t,r){s0=t;t0=base();rate=r;sim=true;show()}
+window.globeSet=set;
 function add(text,label,fn){const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-label',label);b.onclick=fn;bar.append(b);return b}
 const jump=h=>()=>set(Date.now()+h*36e5,sim?rate:1);
 add('\u22121 d','Back one day',jump(-24));add('\u22121 h','Back one hour',jump(-1));

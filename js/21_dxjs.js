@@ -65,6 +65,10 @@ fg.save();fg.globalCompositeOperation='lighter';
 fg.globalAlpha=fade*vis;
 glow(fg,x,y,a*(34+10*limb),[[0,'rgba(255,230,175,.55)'],[.1,'rgba(255,212,140,.34)'],[.3,'rgba(255,185,105,.15)'],[.6,'rgba(255,160,85,.05)'],[1,'rgba(255,150,70,0)']]);
 glow(fg,x,y,a*7,[[0,'rgba(255,253,240,1)'],[.18,'rgba(255,245,205,.8)'],[.45,'rgba(255,215,140,.28)'],[1,'rgba(255,190,110,0)']]);
+// SILAU KAMERA: cahaya menyebar di lensa sampai ke sisi gelap
+fg.globalAlpha=fade*Math.max(vis,limb*.75);
+glow(fg,x,y,r*2.3,[[0,'rgba(255,214,165,.27)'],[.18,'rgba(250,190,135,.155)'],[.45,'rgba(215,160,135,.075)'],[.75,'rgba(180,145,155,.028)'],[1,'rgba(150,140,180,0)']]);
+fg.globalAlpha=fade*vis;
 // rays turn and stretch with the position in the frame
 const turn=(dx/W*70+dy/H*40)*D;
 for(const[ang,len,al]of[[12,1,.5],[72,.6,.34],[102,.85,.42],[145,.45,.24]])for(const t of[ang,ang+180]){
@@ -74,7 +78,7 @@ g.addColorStop(0,'rgba(255,244,215,'+al+')');g.addColorStop(.35,'rgba(255,225,17
 fg.fillStyle=g;fg.beginPath();fg.moveTo(x-s*w,y+c*w);fg.lineTo(x+c*L,y+s*L);fg.lineTo(x+s*w,y-c*w);fg.fill()}
 // lens ghosts on the line through the centre: they slide opposite to the Sun
 for(const[t,rad,col]of[[.45,2.2,'120,190,255'],[.8,4.5,'255,170,100'],[1.25,3,'150,255,200'],[1.6,7,'150,150,255']])
-glow(fg,cx-dx*t,cy-dy*t,a*rad,[[0,'rgba('+col+',.07)'],[.75,'rgba('+col+',.11)'],[1,'rgba('+col+',0)']]);
+glow(fg,cx-dx*t,cy-dy*t,a*rad,[[0,'rgba('+col+',.085)'],[.65,'rgba('+col+',.125)'],[.85,'rgba('+col+',.13)'],[1,'rgba('+col+',0)']]);
 // limb flash: atmosphere lights up along the rim where the Sun is crossing it
 if(limb>.01){const th=Math.atan2(dy,dx),px=cx+r*Math.cos(th),py=cy+r*Math.sin(th);
 fg.globalAlpha=fade*limb;
@@ -87,3 +91,5 @@ fg.restore()};
 dirty=true})();
 (()=>{const b=document.querySelector('#src div');if(!b)return;
 b.insertAdjacentHTML('beforeend','<h2>Sky background</h2><p>Stars: Hipparcos (CDS I/239), V \u2264 5, linear proper motion. Sun direction: subsolar point; disc drawn at 4 times its true size. Glare and lens effects are artistic. The sky uses a perspective camera behind the orthographic globe.</p>')})();
+// Bulan dimuat sesudah berkas ini, tanpa mengubah index.html
+{const s=document.createElement('script');s.id='bulan';s.src='js/22_bulan.js';document.body.append(s)}
